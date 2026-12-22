@@ -1,0 +1,170 @@
+{
+  "products": [
+    {
+      "id": "p-mel-b",
+      "name": "Plancha melamina blanca 18 mm",
+      "kind": "material",
+      "unit": "plancha",
+      "price": 390
+    },
+    {
+      "id": "p-mel-m",
+      "name": "Plancha melamina color madera 18 mm",
+      "kind": "material",
+      "unit": "plancha",
+      "price": 420
+    },
+    {
+      "id": "p-mdf",
+      "name": "Fondo MDF 3 mm",
+      "kind": "material",
+      "unit": "plancha",
+      "price": 95
+    },
+    {
+      "id": "p-canto",
+      "name": "Canto PVC 22 mm",
+      "kind": "material",
+      "unit": "metro",
+      "price": 3.5
+    },
+    {
+      "id": "p-bisagra",
+      "name": "Bisagra cierre lento",
+      "kind": "material",
+      "unit": "unidad",
+      "price": 18
+    },
+    {
+      "id": "p-corredera",
+      "name": "Corredera telescópica 45 cm",
+      "kind": "material",
+      "unit": "par",
+      "price": 48
+    },
+    {
+      "id": "p-jalador",
+      "name": "Jalador de aluminio",
+      "kind": "material",
+      "unit": "unidad",
+      "price": 12
+    },
+    {
+      "id": "p-barra",
+      "name": "Barra de colgar cromada",
+      "kind": "material",
+      "unit": "unidad",
+      "price": 40
+    },
+    {
+      "id": "p-soporte",
+      "name": "Soporte oculto para repisa",
+      "kind": "material",
+      "unit": "juego",
+      "price": 35
+    },
+    {
+      "id": "p-vidrio",
+      "name": "Vidrio 4 mm",
+      "kind": "material",
+      "unit": "m²",
+      "price": 130
+    },
+    {
+      "id": "p-tornillos",
+      "name": "Tornillería y tarugos",
+      "kind": "material",
+      "unit": "kit",
+      "price": 25
+    },
+    {
+      "id": "p-mano",
+      "name": "Mano de obra",
+      "kind": "servicio",
+      "unit": "día",
+      "price": 250
+    },
+    {
+      "id": "p-instal",
+      "name": "Instalación a domicilio",
+      "kind": "servicio",
+      "unit": "servicio",
+      "price": 150
+    },
+    {
+      "id": "p-transp",
+      "name": "Transporte",
+      "kind": "servicio",
+      "unit": "viaje",
+      "price": 80
+    }
+  ],
+  "orders": [
+    {
+      "id": "rosa",
+      "customer": "Doña Rosa",
+      "receivedLabel": "Hoy, 17:45",
+      "title": "Ropero para el cuarto de su hija",
+      "summary": "4 mensajes · un dibujo · un audio de 0:17",
+      "isNew": true,
+      "quoteNumber": "COT-0013",
+      "messages": [
+        {
+          "id": "m1",
+          "time": "17:42",
+          "kind": "text",
+          "text": "Buenas tardes maestro"
+        },
+        {
+          "id": "m2",
+          "time": "17:42",
+          "kind": "text",
+          "text": "Quiero un ropero para el cuarto de mi hija. Le mando el dibujito"
+        },
+        {
+          "id": "m3",
+          "time": "17:43",
+          "kind": "image",
+          "imageNotes": [
+            "2,00 m",
+            "1,20 m",
+            "espejo",
+            "3 cajones"
+          ],
+          "text": "Así más o menos"
+        },
+        {
+          "id": "m4",
+          "time": "17:45",
+          "kind": "audio",
+          "audioSeconds": 17,
+          "text": "Maestro, que sea de melamina blanca, con tres cajones abajo y una barra para colgar. En una puerta quiero un espejo. ¿Cuánto me saldría con instalación?"
+        }
+      ]
+    },
+    {
+      "id": "valeria",
+      "customer": "Valeria",
+      "receivedLabel": "Hoy, 10:16",
+      "title": "Escritorio de 1,40 m color roble",
+      "summary": "2 mensajes · un audio de 0:12",
+      "isNew": true,
+      "quoteNumber": "COT-0014",
+      "messages": [
+        {
+          "id": "v1",
+          "time": "10:14",
+          "kind": "text",
+          "text": "Hola, necesito un escritorio de 1,40 m"
+        },
+        {
+          "id": "v2",
+          "time": "10:16",
+          "kind": "audio",
+          "audioSeconds": 12,
+          "text": "Lo quiero color roble, con un cajón. Sin instalación, yo lo recojo."
+        }
+      ]
+    }
+  ]
+}
