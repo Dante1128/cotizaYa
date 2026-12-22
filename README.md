@@ -10,11 +10,11 @@ y el cliente acepta desde un enlace.
 
 ## Estado
 
-| Parte | Tecnología | Arquitectura | Estado |
+| Parte | Tecnología | Arquitectura |
 |---|---|---|---|
 | [`frontend/`](frontend) | React 18 · TypeScript · Vite | **MVVM** |
 | [`backend/`](backend) | Node (por definir) | **MVC** | 
-| [`docs/`](docs) | Contrato de API | – |
+| [`docs/`](docs) | Contrato de API |
 
 ## Flujo del producto
 
