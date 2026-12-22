@@ -2,98 +2,63 @@
 
 **Del pedido por WhatsApp a la cotización aceptada.**
 
-Un maestro carpintero recibe un pedido por WhatsApp (texto, dibujo y audio). Cotiza Ya lee el chat,
-la IA propone las partidas usando **los precios del catálogo del maestro**, él las revisa, envía el PDF
-y el cliente acepta desde un enlace.
+Cotiza Ya ayuda a un taller de carpintería a revisar pedidos, preparar cotizaciones con los precios de su catálogo y registrar la respuesta del cliente desde un enlace público.
 
-> Diseño de referencia: <https://claude.ai/artifact/AM5srhRw2dPaW7Grjs1YR9>
+[Diseño de referencia](https://claude.ai/artifact/AM5srhRw2dPaW7Grjs1YR9)
 
-## Estado
+## Estado del proyecto
 
-| Parte | Tecnología | Arquitectura |
+| Módulo | Tecnología | Disponible |
 |---|---|---|
-| [`frontend/`](frontend) | React 18 · TypeScript · Vite | **MVVM** |
-| [`backend/`](backend) | Node (por definir) | **MVC** | 
-| [`docs/`](docs) | Contrato de API |
+| [Frontend](frontend/) | React 18, TypeScript y Vite · MVVM | Demostración completa con datos simulados, vista imprimible y tablero |
+| [Backend](backend/) | Node.js, Express y SQLite · MVC | Las 15 rutas del contrato, con sesiones, persistencia y publicación de cotizaciones |
+| [Contrato de API](docs/api-contract.md) | JSON bajo `/api` | Endpoints, estructuras de datos y reglas de negocio |
 
-## Flujo del producto
+## Probar la demostración
 
-1. **Pedidos:** llega el chat del cliente.
-2. **La IA lee el pedido:** transcribe el audio, lee el dibujo y entiende qué se quiere.
-3. **Partidas:** el maestro revisa y edita cantidades y precios. La IA solo elige productos y cantidades; **cada precio sale del catálogo**.
-4. **PDF y envío:** vista previa y envío por WhatsApp con un enlace público.
-5. **Cliente:** abre el enlace y acepta, pide un cambio o rechaza.
-6. **Tablero:** dinero cerrado, tasa de cierre y tiempos.
-
-## Empezar
-
-Requisitos: Node 20 o superior.
+Requiere Node.js 22.16 o superior para trabajar con ambos módulos.
 
 ```bash
 cd frontend
-npm install
-npm run dev        # http://localhost:5173
+npm ci
+npm run dev
 ```
 
-Entra con cualquier correo y contraseña (el login es simulado).
-Recorrido sugerido: **Pedidos → Cotizar → Proponer partidas con IA → Ver PDF y enviar → Enviar por WhatsApp → Ver cómo lo ve el cliente → Aceptar**.
+Abre [localhost:5173](http://localhost:5173) e inicia sesión con cualquier correo y contraseña. En **Pedidos**, elige un pedido y selecciona **Cotizar**. Revisa las partidas, abre la vista del PDF y simula el envío. Usa **Ver cómo lo ve el cliente** para abrir el enlace y responder. El **Tablero** muestra el monto aceptado, la tasa de cierre y el tiempo promedio.
 
-| Comando | Qué hace |
-|---|---|
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Revisa tipos y genera `dist/` |
-| `npm run typecheck` | Solo revisa tipos |
-| `npm run preview` | Sirve el build local |
+Puedes guardar la vista imprimible como PDF desde el diálogo de impresión del navegador. Los pedidos y los precios de la demo son de ejemplo.
+
+## Ejecutar la API
+
+En PowerShell, desde la raíz del proyecto:
+
+```powershell
+cd backend
+npm ci
+$clave = Read-Host 'Contraseña del taller' -AsSecureString
+$env:WORKSHOP_PASSWORD = [System.Net.NetworkCredential]::new('', $clave).Password
+npm start
+```
+
+La API escucha en el puerto `3000`. El usuario inicial es `mario@carpinteria.bo`. El primer arranque carga dos pedidos y un catálogo de ejemplo en `backend/data/cotizaya.sqlite`.
+
+La API admite propuestas con Amazon Bedrock y transcripción con Amazon Transcribe cuando se configuran las credenciales y el modelo. Si falla el análisis o falta la configuración, devuelve un borrador editable con un mensaje. Las partidas de catálogo toman el precio del taller y el anticipo predeterminado es del 50 %. Al publicar una cotización, su estado pasa de `borrador` a `esperando` y el cliente puede aceptarla o rechazarla sin iniciar sesión. Consulta la [configuración del backend](backend/README.md).
+
+El frontend usa el servicio simulado. La integración con la API requiere un adaptador HTTP para la interfaz `Services`. Vite ya reenvía las peticiones a `/api` al puerto `3000`. El envío automático del PDF por WhatsApp requiere un canal de entrega externo.
 
 ## Estructura
 
+- `frontend/src/models/` contiene los tipos de dominio y las reglas de totales y anticipo.
+- `frontend/src/services/` define la interfaz de acceso a datos y su implementación simulada.
+- `frontend/src/viewmodels/` contiene el estado y las acciones que usan las vistas de `frontend/src/views/`.
+- `backend/src/` contiene los modelos, controladores, rutas, servicios y serializadores de la API.
+- `backend/test/` contiene las pruebas de integración por HTTP.
+
+## Verificar el proyecto
+
+Después de instalar las dependencias de ambos módulos, ejecuta desde la raíz:
+
+```bash
+npm --prefix frontend run build
+npm --prefix backend test
 ```
-cotizaYa/
-├─ frontend/
-│  └─ src/
-│     ├─ models/       Tipos y reglas puras (totales, anticipo)        → Model
-│     ├─ services/     Interfaces de datos + mock (luego http)         → Model (acceso a datos)
-│     ├─ viewmodels/   Hooks useXxxViewModel: estado y comandos        → ViewModel
-│     ├─ views/        Pantallas TSX sin lógica de negocio             → View
-│     ├─ components/   Piezas de UI reutilizables
-│     ├─ router/       Rutas y protección de sesión
-│     └─ styles/       CSS global, shell y vistas
-├─ backend/
-│  └─ src/             models · controllers · routes · services · views
-└─ docs/
-   └─ api-contract.md  Endpoints, formas JSON y reglas de negocio
-```
-
-### Reglas de arquitectura del front
-
-- Una **View** solo habla con su **ViewModel**; nunca con `services` directamente.
-- Un **ViewModel** solo usa `services` y `models`; no sabe de HTML.
-- Los **services** se usan a través de interfaces (`services/repositories.ts`). Hoy responde `services/mock`; mañana, `services/http`.
-- Los cálculos de dinero viven en `models/types.ts`, en un solo lugar.
-
-## Conectar el backend
-
-1. El backend implementa [`docs/api-contract.md`](docs/api-contract.md) en el puerto `3000`.
-2. Crear `frontend/src/services/http/index.ts` que cumpla la interfaz `Services` usando `fetch('/api/...')`.
-3. Cambiar la exportación en `frontend/src/services/index.ts`.
-
-Vite ya reenvía `/api` a `http://localhost:3000`. Las vistas y los ViewModels no cambian.
-
-## Reglas de negocio clave
-
-- **La IA no inventa precios.** Solo elige `productId` y cantidad; el precio sale del catálogo. Una línea con precio manual debe marcarse como tal.
-- Subtotal = cantidad × precio unitario. Anticipo = total × 50 %.
-- Estados de una cotización: `borrador → esperando → aceptada | rechazada`.
-- El enlace público del cliente no requiere sesión.
-
-## Notas y límites actuales
-
-- Los datos son de ejemplo y los precios **no son reales de mercado**.
-- La IA, el envío por WhatsApp y el PDF real (hoy `window.print()`) dependen del backend.
-- Fechas y horas del mock (diciembre de 2026, 17:45) están escritas a mano.
-- La sesión simulada se guarda en `localStorage`.
-
-## Trabajo en equipo
-
-- **Front:** Claude Code. **Back:** Codex, dentro de `backend/`, sin tocar `frontend/`.
-- Si cambia un tipo en `frontend/src/models/types.ts`, actualizar también `docs/api-contract.md`.
