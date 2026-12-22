@@ -10,11 +10,11 @@ y el cliente acepta desde un enlace.
 
 ## Estado
 
-| Parte | Tecnología | Arquitectura | Estado |
-|---|---|---|---|
-| [`frontend/`](frontend) | React 18 · TypeScript · Vite | **MVVM** | ✅ Completo, con datos simulados |
-| [`backend/`](backend) | Node (por definir) | **MVC** | ⏳ Solo estructura (a cargo de Codex) |
-| [`docs/`](docs) | Contrato de API | – | ✅ Listo |
+| Parte | Tecnología | Arquitectura |
+|---|---|---|
+| [`frontend/`](frontend) | React 18 · TypeScript · Vite | **MVVM** |
+| [`backend/`](backend) | Node (por definir) | **MVC** | 
+| [`docs/`](docs) | Contrato de API |
 
 ## Flujo del producto
 
