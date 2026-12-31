@@ -16,14 +16,17 @@ export default function PropuestaView() {
           <div className="crumbs"><Link to="/pedidos">Pedidos</Link> › <Link to={`/pedidos/${quote.orderId}`}>{quote.customer}</Link> › Partidas</div>
           <div className="head">
             <div>
-              <h1>{quote.number} · {quote.furniture} para {quote.customer}</h1>
-              <p className="muted">La IA propuso {vm.lines.length} partidas. Revisa y cambia lo que quieras.</p>
+              <h1>{quote.number} · {quote.subject} para {quote.customer}</h1>
+              <p className="muted">{vm.lines.length} partidas. Revisa y cambia lo que quieras.</p>
             </div>
             <div className="row">
               <Link className="btn ghost sm" to={`/pedidos/${quote.orderId}`}>Ver pedido</Link>
               <button className="btn sm" type="button" onClick={vm.goPdf}>Ver PDF y enviar</button>
             </div>
           </div>
+
+          {quote.message && <p className="notice">{quote.message}</p>}
+          {vm.unpriced > 0 && <p className="notice">Falta poner precio a {vm.unpriced}. No estaba en tu catálogo.</p>}
 
           <div className="grid-wide">
             <section className="card">
@@ -35,7 +38,7 @@ export default function PropuestaView() {
                   </thead>
                   <tbody>
                     {vm.lines.map((l) => (
-                      <tr key={l.id}>
+                      <tr key={l.id} className={l.unitPrice > 0 ? '' : 'hl'}>
                         <td>
                           <b>{l.name}</b>
                           <div className="small muted">{l.note} · {originLabel[l.origin]}</div>
@@ -85,8 +88,8 @@ export default function PropuestaView() {
                 </>
               )}
               <div className="sum">
-                <div><span>Materiales</span><b>{bs(vm.materials)}</b></div>
-                <div><span>Mano de obra y servicios</span><b>{bs(vm.servicesTotal)}</b></div>
+                <div><span>Productos</span><b>{bs(vm.materials)}</b></div>
+                <div><span>Servicios</span><b>{bs(vm.servicesTotal)}</b></div>
                 <div className="tot"><span>Total</span><b>{bs(vm.total)}</b></div>
               </div>
               <button className="btn block" type="button" onClick={vm.goPdf}>Ver PDF y enviar</button>
