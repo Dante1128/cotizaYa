@@ -10,6 +10,7 @@ import EnviadaView from '@/views/EnviadaView'
 import AceptadaView from '@/views/AceptadaView'
 import ClienteView from '@/views/ClienteView'
 import CatalogoView from '@/views/CatalogoView'
+import NegocioView from '@/views/NegocioView'
 import TableroView from '@/views/TableroView'
 import { getSession } from '@/viewmodels/useSession'
 
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
       { path: 'cotizaciones/:number/enviada', element: <EnviadaView /> },
       { path: 'cotizaciones/:number/aceptada', element: <AceptadaView /> },
       { path: 'catalogo', element: <CatalogoView /> },
+      { path: 'negocio', element: <NegocioView /> },
       { path: 'tablero', element: <TableroView /> },
     ],
   },
