@@ -1,4 +1,4 @@
-// MODELO (MVVM): tipos de dominio y reglas puras. Sin Vue, sin red.
+// MODELO (MVVM): tipos de dominio y reglas puras. Sin React, sin red.
 // Estos tipos son también el contrato con el backend (ver docs/api-contract.md).
 
 export type ProductKind = 'material' | 'servicio'
@@ -17,6 +17,10 @@ export interface ChatMessage {
   id: string
   time: string
   kind: MessageKind
+  /** Sin valor = cliente. */
+  from?: 'cliente' | 'negocio'
+  /** El archivo está disponible en /api/media/:id. */
+  mediaId?: string
   text?: string
   /** Para imágenes: lo que dice el dibujo (texto de ejemplo). */
   imageNotes?: string[]
@@ -33,6 +37,10 @@ export interface Order {
   messages: ChatMessage[]
   /** Número de cotización asignado al pedido. */
   quoteNumber: string
+  /** Celular de WhatsApp, si el pedido llegó por ahí. */
+  phone?: string
+  /** El agente ya reunió los datos para cotizar. */
+  ready?: boolean
 }
 
 export type LineOrigin = 'calculo' | 'foto' | 'audio' | 'supuesto' | 'manual'
@@ -47,7 +55,7 @@ export interface QuoteLine {
   qty: number
   unit: string
   unitPrice: number
-  /** El producto no estaba en el catálogo; el precio lo puso el maestro. */
+  /** El producto no estaba en el catálogo; el precio lo pone el dueño. */
   manualPrice?: boolean
   saveToCatalog?: boolean
 }
@@ -60,11 +68,26 @@ export interface UnderstoodField {
   source: 'mensaje' | 'foto' | 'audio'
 }
 
+export interface Business {
+  name: string
+  description: string
+  phone: string
+  /** Datos que el agente pide al cliente. */
+  questions: string
+  /** Reglas de cálculo y condiciones, en lenguaje natural. */
+  rules: string
+  depositPercent: number
+  deliveryDays: number
+  validDays: number
+  agentEnabled: boolean
+  configured: boolean
+}
+
 export interface Quote {
   number: string
   orderId: string
   customer: string
-  furniture: string
+  subject: string
   status: QuoteStatus
   lines: QuoteLine[]
   understood: UnderstoodField[]
@@ -75,12 +98,16 @@ export interface Quote {
   deliveryDays: number
   buildSeconds: number
   shareToken: string
+  business: Pick<Business, 'name' | 'description' | 'phone'>
+  /** Aviso cuando la IA no pudo proponer partidas. */
+  message?: string
+  delivery?: { state: 'manual' | 'accepted' | 'sent' | 'delivered' | 'read' | 'failed'; error?: string }
 }
 
 export interface QuoteSummary {
   number: string
   customer: string
-  furniture: string
+  subject: string
   total: number
   status: QuoteStatus
 }
@@ -117,7 +144,7 @@ export const originLabel: Record<LineOrigin, string> = {
   foto: 'de la foto',
   audio: 'del audio',
   supuesto: 'supuesto',
-  manual: 'precio puesto a mano',
+  manual: 'puesto a mano',
 }
 
 export const statusLabel: Record<QuoteStatus, string> = {
