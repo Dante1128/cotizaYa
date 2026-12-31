@@ -16,9 +16,17 @@ export async function login(identity: string, password: string) {
 }
 
 export async function logout() {
-  await services.auth.logout()
+  // Sale aunque la sesión ya haya vencido en el servidor.
+  await services.auth.logout().catch(() => {})
   session = null
   localStorage.removeItem(KEY)
+  emit()
+}
+
+export function renameWorkshop(workshop: string) {
+  if (!session) return
+  session = { ...session, workshop }
+  localStorage.setItem(KEY, JSON.stringify(session))
   emit()
 }
 
