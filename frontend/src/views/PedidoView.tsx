@@ -16,12 +16,12 @@ export default function PedidoView() {
           <div className="head">
             <div>
               <h1>Pedido de {order.customer}</h1>
-              <p className="muted">{order.quoteNumber} · importado del chat de WhatsApp · {order.messages.length} mensajes</p>
+              <p className="muted">{order.quoteNumber} · {order.phone ? `WhatsApp +${order.phone}` : 'agregado a mano'} · {order.summary}</p>
             </div>
           </div>
           <div className="grid-auto">
             <section className="card">
-              <h2>{order.customer} <span className="muted small">Conversación de WhatsApp · hoy</span></h2>
+              <h2>{order.customer} <span className="muted small">{order.receivedLabel}</span></h2>
               <ChatThread messages={order.messages} />
             </section>
             <section className="card">
