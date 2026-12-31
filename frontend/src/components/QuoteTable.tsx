@@ -31,8 +31,8 @@ export default function QuoteTable({ lines, total, materials, servicesTotal, uni
           ))}
         </tbody>
         <tfoot>
-          {materials !== undefined && <tr><td colSpan={span} className="muted">Materiales</td><td className="r nw">{bs(materials)}</td></tr>}
-          {servicesTotal !== undefined && <tr><td colSpan={span} className="muted">Mano de obra y servicios</td><td className="r nw">{bs(servicesTotal)}</td></tr>}
+          {materials !== undefined && <tr><td colSpan={span} className="muted">Productos</td><td className="r nw">{bs(materials)}</td></tr>}
+          {servicesTotal !== undefined && <tr><td colSpan={span} className="muted">Servicios</td><td className="r nw">{bs(servicesTotal)}</td></tr>}
           <tr><th colSpan={span} scope="row">Total</th><td className="r nw"><b>{bs(total)}</b></td></tr>
         </tfoot>
       </table>

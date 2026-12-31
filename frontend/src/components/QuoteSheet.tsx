@@ -19,8 +19,8 @@ export default function QuoteSheet({ quote, total, materials, servicesTotal, dep
     <article className="sheet">
       <header className="sheet-head">
         <div>
-          <b style={{ fontSize: 22 }}>Carpintería Don Mario</b>
-          <div className="muted small">Muebles a medida · Tel. [TU TELÉFONO]</div>
+          <b style={{ fontSize: 22 }}>{quote.business.name}</b>
+          <div className="muted small">{[quote.business.description, quote.business.phone && `Tel. ${quote.business.phone}`].filter(Boolean).join(' · ')}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div className="muted small">COTIZACIÓN</div>
@@ -42,8 +42,8 @@ export default function QuoteSheet({ quote, total, materials, servicesTotal, dep
         unitPriceCol={detailed}
       />
       <p className="small">
-        <b>Condiciones:</b> anticipo del {quote.depositPercent}% ({bs(deposit)}) para empezar.
-        Entrega en {quote.deliveryDays} días hábiles desde el anticipo. Precios válidos por 7 días.
+        <b>Condiciones:</b> {quote.depositPercent > 0 && <>anticipo del {quote.depositPercent}% ({bs(deposit)}) para empezar. </>}
+        Entrega en {quote.deliveryDays} días hábiles{quote.depositPercent > 0 && ' desde el anticipo'}. Precios válidos hasta el {quote.validUntilLabel}.
       </p>
       <footer className="muted small">Generado con Cotiza Ya</footer>
     </article>
