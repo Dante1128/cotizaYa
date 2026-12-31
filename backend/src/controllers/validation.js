@@ -1,8 +1,8 @@
 export function requireThat(condition, message, status = 400) {
   if (!condition) throw Object.assign(new Error(message), { status })
 }
-export function label(value, field) {
-  requireThat(typeof value === 'string' && value.trim() && value.length <= 500, 'Revisa el campo ' + field + '.')
+export function label(value, field, max = 500) {
+  requireThat(typeof value === 'string' && value.trim() && value.length <= max, 'Revisa el campo ' + field + '.')
   return value.trim()
 }
 export function amount(value, field, minimum = 0) {
