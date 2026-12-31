@@ -50,3 +50,16 @@ blockquote { margin: 0; padding: 10px 14px; background: #f4f5ee; border-radius: 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .actions .btn:first-child { flex: 1 1 220px; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+
+/* Tu negocio y conversación */
+.area { padding: 12px 14px; resize: vertical; line-height: 1.5; }
+.filebtn { position: relative; }
+.filebtn:focus-within { outline: 3px solid var(--pink); outline-offset: 2px; }
+.files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.files li { display: flex; align-items: center; background: #f4f5ee; border-radius: 10px; padding-left: 14px; font-size: 14px; font-weight: 700; }
+.notice { background: var(--wait-bg); color: var(--wait); border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 14px; }
+summary { cursor: pointer; font-weight: 700; min-height: 44px; display: list-item; align-content: center; }
+.bubble.mine { align-self: flex-end; background: #d9f3cf; border-radius: 14px 4px 14px 14px; }
+.photo { max-width: 100%; max-height: 320px; border-radius: 10px; }
+.bubble audio { max-width: 100%; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
