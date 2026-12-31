@@ -9,7 +9,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // Cuando el backend exista, el front llama a /api y Vite lo reenvía.
+    // Vite reenvía /api al backend.
     proxy: { '/api': 'http://localhost:3000' },
   },
 })

@@ -1,4 +1,6 @@
 import {
+  type Business,
+  type Order,
   quoteTotal,
   round2,
   type DashboardStats,
@@ -9,9 +11,14 @@ import {
   type QuoteSummary,
 } from '@/models/types'
 import type { Services } from '../repositories'
-import { orders, pastQuotes, products, proposalFor, wait } from './db'
+import { orders as sampleOrders, pastQuotes, products, proposalFor, wait } from './db'
 
 const catalog: Product[] = products.map((p) => ({ ...p }))
+const orders: Order[] = [...sampleOrders]
+let business: Business = {
+  name: 'Taller Don Mario', description: 'Trabajos a medida', phone: '', questions: 'medidas, material, cantidad, fecha de entrega',
+  rules: '', depositPercent: 50, deliveryDays: 6, validDays: 7, agentEnabled: true, configured: true,
+}
 const quotes = new Map<string, Quote>()
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
@@ -20,7 +27,7 @@ const PAST_AVG_SECONDS = 210
 const summaryOf = (q: Quote): QuoteSummary => ({
   number: q.number,
   customer: q.customer,
-  furniture: q.furniture,
+  subject: q.subject,
   total: quoteTotal(q.lines),
   status: q.status,
 })
@@ -41,10 +48,34 @@ export const mockServices: Services = {
     async login(identity, password) {
       await wait(400)
       if (!identity.trim() || !password.trim()) throw new Error('Escribe tu correo o celular y tu contraseña.')
-      return { workshop: 'Carpintería Don Mario', owner: 'Mario Quispe' }
+      return { workshop: business.name, owner: 'Mario Quispe' }
     },
     async logout() {
       await wait(100)
+    },
+  },
+
+  business: {
+    async get() {
+      await wait(100)
+      return clone(business)
+    },
+    async draft() {
+      await wait(900)
+      return {
+        name: 'Imprenta Sol', description: 'Banners, tarjetas y letreros', questions: 'medidas, cantidad, si ya tiene diseño, fecha de entrega', rules: '',
+        products: [
+          { name: 'Banner impreso', kind: 'material', unit: 'm²', price: 45 },
+          { name: 'Tarjetas de presentación', kind: 'material', unit: 'ciento', price: 80 },
+          { name: 'Diseño', kind: 'servicio', unit: 'servicio', price: null },
+        ],
+      }
+    },
+    async save(b, products) {
+      await wait(200)
+      business = { ...clone(b), configured: true }
+      products.forEach((p, i) => catalog.push({ ...p, id: `p-${Date.now()}-${i}` }))
+      return clone(business)
     },
   },
 
@@ -58,6 +89,19 @@ export const mockServices: Services = {
       const o = orders.find((x) => x.id === id)
       if (!o) throw new Error('No encontramos ese pedido.')
       return clone(o)
+    },
+    async create(customer, text) {
+      await wait(200)
+      const order: Order = {
+        id: `o-${Date.now()}`, customer, title: text.slice(0, 80), summary: '1 mensaje', isNew: true, receivedLabel: 'Ahora',
+        quoteNumber: `COT-${String(13 + orders.length).padStart(4, '0')}`,
+        messages: [{ id: 'm1', time: 'Ahora', kind: 'text', text }],
+      }
+      orders.unshift(order)
+      return clone(order)
+    },
+    async media() {
+      throw new Error('La demo no tiene archivos.')
     },
   },
 
@@ -75,8 +119,11 @@ export const mockServices: Services = {
         status: 'borrador',
         issuedLabel: '20 de diciembre de 2026',
         validUntilLabel: '27 de diciembre de 2026',
-        shareToken: orderId === 'rosa' ? 'bv7h5n' : 'k3m9xq',
-        ...proposalFor(orderId),
+        shareToken: `demo-${orderId}`,
+        business: { name: business.name, description: business.description, phone: business.phone },
+        ...(sampleOrders.some((o) => o.id === orderId)
+          ? proposalFor(orderId)
+          : { subject: order.title, lines: [], understood: [], depositPercent: business.depositPercent, deliveryDays: business.deliveryDays, buildSeconds: 1, message: 'La demo no usa IA. Agrega las partidas desde tu catálogo.' }),
       }
       quotes.set(q.number, q)
       return clone(q)
@@ -105,6 +152,7 @@ export const mockServices: Services = {
         }
       }
       q.status = 'esperando'
+      q.delivery = { state: 'manual' }
       return clone(q)
     },
     async respond(token, answer) {
@@ -159,6 +207,10 @@ export const mockServices: Services = {
       if (!p) throw new Error('No existe el producto.')
       p.price = price
       return clone(p)
+    },
+    async remove(id) {
+      const i = catalog.findIndex((p) => p.id === id)
+      if (i >= 0) catalog.splice(i, 1)
     },
   },
 }
