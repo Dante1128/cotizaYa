@@ -6,11 +6,12 @@ import { join } from 'node:path'
 import { once } from 'node:events'
 import { openStore } from '../src/models/store.js'
 import { createApp } from '../src/routes/api.js'
+import { createWhatsApp } from '../src/services/whatsapp.js'
 
-async function fixture(t, analyzer, filename = ':memory:') {
-  const store = openStore(filename)
+async function fixture(t, propose, filename = ':memory:') {
+  const store = openStore(filename, { demo: true })
   const account = { identity: 'demo', password: 'test-password', workshop: 'Taller', owner: 'Mario' }
-  const server = createApp(store, account, analyzer).listen(0, '127.0.0.1')
+  const server = createApp(store, account, { agent: { propose }, whatsapp: createWhatsApp({}) }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(async () => {
     await new Promise(resolve => server.close(resolve))
@@ -41,7 +42,7 @@ test('flujo del taller y del cliente con precios de catálogo y persistencia', a
     return { lines: [{ productId: 'p-mdf', qty: 2, unitPrice: 999 }] }
   }, file)
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  const [order] = (await call('/orders')).data
+  const order = (await call('/orders')).data.find(o => o.id === 'rosa')
   assert.deepEqual((await call('/orders/' + order.id)).data, order)
   const product = (await call('/catalog', 'POST', { name: 'Tirador', kind: 'material', unit: 'u', price: 5 })).data
   assert.ok((await call('/catalog')).data.some(p => p.id === product.id))
