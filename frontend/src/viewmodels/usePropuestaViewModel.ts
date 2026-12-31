@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { services } from '@/services'
 import { useAsync, useLoad } from './useAsync'
 import {
+  round2,
   depositAmount,
   lineSubtotal,
   quoteTotal,
@@ -14,10 +15,10 @@ import {
 
 const parse = (v: string) => {
   const n = parseFloat(v.replace(',', '.'))
-  return Number.isFinite(n) && n >= 0 ? n : 0
+  return Number.isFinite(n) && n >= 0 ? round2(n) : 0
 }
 
-/** Pantalla "Partidas propuestas": el maestro revisa y edita lo que propuso la IA. */
+/** Pantalla "Partidas propuestas": el dueño revisa y edita lo que propuso la IA. */
 export function usePropuestaViewModel(number: string) {
   const navigate = useNavigate()
   const [quote, setQuote] = useState<Quote | null>(null)
@@ -40,13 +41,20 @@ export function usePropuestaViewModel(number: string) {
     }),
     [lines, quote],
   )
+  const unpriced = lines.filter((l) => !(l.unitPrice > 0)).length
   const addable = catalog.filter((p) => !lines.some((l) => l.productId === p.id))
 
   const patchLine = (id: string, patch: Partial<QuoteLine>) =>
     setQuote((q) => q && { ...q, lines: q.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) })
 
   const setQty = (id: string, v: string) => patchLine(id, { qty: parse(v) })
-  const setPrice = (id: string, v: string) => patchLine(id, { unitPrice: parse(v) })
+  /** Cambiar el precio de un producto del catálogo lo vuelve un precio manual solo para esta cotización. */
+  function setPrice(id: string, v: string) {
+    const line = lines.find((l) => l.id === id)
+    const unitPrice = parse(v)
+    if (!line || line.unitPrice === unitPrice) return
+    patchLine(id, line.productId ? { unitPrice, productId: null, manualPrice: true, saveToCatalog: false, origin: 'manual' } : { unitPrice })
+  }
   const setSaveToCatalog = (id: string, v: boolean) => patchLine(id, { saveToCatalog: v })
   const removeLine = (id: string) => setQuote((q) => q && { ...q, lines: q.lines.filter((l) => l.id !== id) })
 
@@ -73,7 +81,7 @@ export function usePropuestaViewModel(number: string) {
   return {
     loading: load.loading || saving.loading,
     error: load.error || saving.error,
-    quote, lines, ...totals, addable, pickId, setPickId, subtotal: lineSubtotal,
+    quote, lines, unpriced, ...totals, addable, pickId, setPickId, subtotal: lineSubtotal,
     setQty, setPrice, setSaveToCatalog, removeLine, addFromCatalog, goPdf,
   }
 }

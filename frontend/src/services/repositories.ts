@@ -1,7 +1,7 @@
 // Puertos que usan los ViewModels. El front solo conoce estas interfaces.
-// Hoy las implementa services/mock; cuando el backend esté listo se
-// implementan con fetch en services/http y se cambia en services/index.ts.
+// Las implementan services/http (backend) y services/mock (demo).
 import type {
+  Business,
   DashboardStats,
   Order,
   Product,
@@ -13,6 +13,25 @@ import type {
 export interface Session {
   workshop: string
   owner: string
+  token?: string
+}
+
+export interface SetupFile {
+  mimeType: string
+  /** Base64 sin prefijo. */
+  data: string
+}
+
+export interface SetupDraft extends Pick<Business, 'name' | 'description' | 'questions' | 'rules'> {
+  /** price null = el dueño no lo dijo. */
+  products: (Omit<Product, 'id' | 'price'> & { price: number | null })[]
+}
+
+export interface BusinessRepository {
+  get(): Promise<Business>
+  /** La IA lee texto, fotos, PDF o audio y propone la configuración. */
+  draft(text: string, files: SetupFile[]): Promise<SetupDraft>
+  save(business: Business, products: Omit<Product, 'id'>[]): Promise<Business>
 }
 
 export interface AuthRepository {
@@ -23,6 +42,8 @@ export interface AuthRepository {
 export interface OrderRepository {
   list(): Promise<Order[]>
   get(id: string): Promise<Order>
+  create(customer: string, text: string): Promise<Order>
+  media(messageId: string): Promise<Blob>
 }
 
 export interface QuoteRepository {
@@ -44,10 +65,12 @@ export interface CatalogRepository {
   list(): Promise<Product[]>
   add(p: Omit<Product, 'id'>): Promise<Product>
   updatePrice(id: string, price: number): Promise<Product>
+  remove(id: string): Promise<void>
 }
 
 export interface Services {
   auth: AuthRepository
+  business: BusinessRepository
   orders: OrderRepository
   quotes: QuoteRepository
   catalog: CatalogRepository

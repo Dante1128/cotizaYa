@@ -20,5 +20,5 @@ export function useTableroViewModel() {
         { label: 'Rechazadas', value: stats.rejected, width: pct(stats.rejected), accent: false },
       ]
     : []
-  return { loading, error, stats, quotes, bars, month: 'Diciembre de 2026' }
+  return { loading, error, stats, quotes, bars }
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { services } from '@/services'
-import { useLoad } from './useAsync'
+import { useAsync, useLoad } from './useAsync'
 import { useSession } from './useSession'
 import type { Order, QuoteSummary } from '@/models/types'
 
@@ -15,11 +16,21 @@ export function usePedidosViewModel() {
     setRecent(r)
   }, [])
 
-  const n = orders.filter((o) => o.isNew).length
+  const navigate = useNavigate()
+  const [form, setForm] = useState<{ customer: string; text: string } | null>(null)
+  const creating = useAsync()
+  async function create() {
+    if (!form) return
+    const order = await creating.run(() => services.orders.create(form.customer, form.text))
+    if (order) navigate(`/pedidos/${order.id}`)
+  }
+
+  const fresh = orders.filter((o) => o.isNew)
+  const n = fresh.length
   const greeting = n
     ? `Tienes ${n} ${n === 1 ? 'pedido nuevo' : 'pedidos nuevos'} por cotizar.`
     : 'No tienes pedidos nuevos por cotizar.'
   const ownerFirstName = session?.owner.split(' ')[0] ?? ''
 
-  return { loading, error, orders, recent, ownerFirstName, greeting }
+  return { loading, error: error || creating.error, creating: creating.loading, form, setForm, create, orders: fresh, recent, ownerFirstName, greeting }
 }

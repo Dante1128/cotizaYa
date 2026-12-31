@@ -87,11 +87,11 @@ const L = (
 }
 
 /** Lo que "propone la IA" para cada pedido (simulado). */
-export function proposalFor(orderId: string): Pick<Quote, 'furniture' | 'lines' | 'understood' | 'transcript' | 'depositPercent' | 'deliveryDays' | 'buildSeconds'> {
+export function proposalFor(orderId: string): Pick<Quote, 'subject' | 'lines' | 'understood' | 'transcript' | 'depositPercent' | 'deliveryDays' | 'buildSeconds'> {
   const order = orders.find((o) => o.id === orderId)!
   if (orderId === 'rosa') {
     return {
-      furniture: 'Ropero',
+      subject: 'Ropero',
       transcript: order.messages[3].text,
       depositPercent: 50,
       deliveryDays: 6,
@@ -122,7 +122,7 @@ export function proposalFor(orderId: string): Pick<Quote, 'furniture' | 'lines' 
     }
   }
   return {
-    furniture: 'Escritorio',
+    subject: 'Escritorio',
     transcript: order.messages[1].text,
     depositPercent: 50,
     deliveryDays: 5,
@@ -147,10 +147,10 @@ export function proposalFor(orderId: string): Pick<Quote, 'furniture' | 'lines' 
 
 /** Cotizaciones anteriores (datos de ejemplo). */
 export const pastQuotes = [
-  { number: 'COT-0012', customer: 'Marta S.', furniture: 'Cómoda', total: 2150, status: 'rechazada' },
-  { number: 'COT-0011', customer: 'Andrés V.', furniture: 'Ropero', total: 3900, status: 'esperando' },
-  { number: 'COT-0010', customer: 'Carla R.', furniture: 'Repisas flotantes', total: 610, status: 'aceptada' },
-  { number: 'COT-0009', customer: 'Hostal Las Lomas', furniture: '8 veladores', total: 5280, status: 'aceptada' },
-  { number: 'COT-0008', customer: 'Lucía P.', furniture: 'Escritorio', total: 1420, status: 'rechazada' },
-  { number: 'COT-0007', customer: 'Jorge M.', furniture: 'Alacena de cocina', total: 6850, status: 'aceptada' },
+  { number: 'COT-0012', customer: 'Marta S.', subject: 'Cómoda', total: 2150, status: 'rechazada' },
+  { number: 'COT-0011', customer: 'Andrés V.', subject: 'Ropero', total: 3900, status: 'esperando' },
+  { number: 'COT-0010', customer: 'Carla R.', subject: 'Repisas flotantes', total: 610, status: 'aceptada' },
+  { number: 'COT-0009', customer: 'Hostal Las Lomas', subject: '8 veladores', total: 5280, status: 'aceptada' },
+  { number: 'COT-0008', customer: 'Lucía P.', subject: 'Escritorio', total: 1420, status: 'rechazada' },
+  { number: 'COT-0007', customer: 'Jorge M.', subject: 'Alacena de cocina', total: 6850, status: 'aceptada' },
 ] as const

@@ -17,10 +17,10 @@ export default function ClienteView() {
             quote={q} total={vm.total} materials={vm.materials} servicesTotal={vm.servicesTotal} deposit={vm.deposit}
             intro={
               <div>
-                <h1 className="hello">Hola, {q.customer}. Este es el precio de su {q.furniture.toLowerCase()}.</h1>
+                <h1 className="hello">Hola, {q.customer}. Esta es su cotización: {q.subject}.</h1>
                 <p className="muted small">Cotización {q.number} · válida hasta el {q.validUntilLabel}</p>
                 <div className="total-big">{bs(vm.total)}</div>
-                <p className="muted">Total · anticipo del {q.depositPercent}% para empezar: {bs(vm.deposit)} · entrega en {q.deliveryDays} días hábiles</p>
+                <p className="muted">Total{q.depositPercent > 0 && ` · anticipo del ${q.depositPercent}% para empezar: ${bs(vm.deposit)}`} · entrega en {q.deliveryDays} días hábiles</p>
               </div>
             }
           />
@@ -31,10 +31,9 @@ export default function ClienteView() {
               <button className="btn ghost" type="button" disabled={vm.busy} onClick={() => vm.respond('rechazada')}>Rechazar</button>
             </div>
           )}
-          {q.status === 'rechazada' && <p className="status">Respondiste que no. Gracias por avisar.</p>}
-          {q.status === 'aceptada' && <p className="status">Ya aceptaste esta cotización. ¡Gracias!</p>}
-          {q.status === 'borrador' && <p className="status">El maestro todavía no envió esta cotización.</p>}
-          <p className="muted small" style={{ textAlign: 'center' }}>Si tiene dudas, escríbale al maestro por WhatsApp.</p>
+          {q.status === 'rechazada' && <p className="status">Rechazó esta cotización. Gracias por avisar.</p>}
+          {q.status === 'aceptada' && <p className="status">Aceptó esta cotización. ¡Gracias!</p>}
+          <p className="muted small" style={{ textAlign: 'center' }}>Si tiene dudas, escríbale a {q.business.name} por WhatsApp.</p>
         </>
       )}
     </div>

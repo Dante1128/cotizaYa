@@ -5,9 +5,9 @@ import { useAsync, useLoad } from './useAsync'
 import type { Order } from '@/models/types'
 
 export const aiSteps = [
-  'Transcribir el audio (Amazon Transcribe)',
-  'Leer la foto (Amazon Bedrock)',
-  'Entender el pedido (Amazon Bedrock)',
+  'Escuchar los audios',
+  'Leer las fotos',
+  'Entender el pedido',
   'Elegir productos de tu catálogo',
   'Poner precios desde tu catálogo (código, no IA)',
 ]
@@ -37,20 +37,17 @@ export function useAnalizandoViewModel(orderId: string) {
       const o = await services.orders.get(orderId)
       if (!alive) return
       setOrder(o)
-      const proposal = services.quotes.propose(orderId)
-      let step = 0
-      timer = setInterval(async () => {
-        if (step < aiSteps.length) {
-          step++
-          setDoneSteps(step)
-          return
-        }
-        clearInterval(timer)
-        const q = await proposal
+      // El último paso se completa cuando llega la propuesta.
+      timer = setInterval(() => setDoneSteps((n) => Math.min(n + 1, aiSteps.length - 1)), 900)
+      try {
+        const q = await services.quotes.propose(orderId)
         if (!alive) return
         quoteNumber.current = q.number
+        setDoneSteps(aiSteps.length)
         setFinished(true)
-      }, 700)
+      } finally {
+        clearInterval(timer)
+      }
     })
     return () => {
       alive = false

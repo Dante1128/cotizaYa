@@ -7,7 +7,7 @@ export default function TableroView() {
   const s = vm.stats
   return (
     <div className="page">
-      <div className="head"><div><h1>Tablero del mes</h1><p className="muted">{vm.month} · datos de ejemplo, salvo lo que cotices ahora.</p></div></div>
+      <div className="head"><div><h1>Tablero</h1><p className="muted">Todas tus cotizaciones enviadas.</p></div></div>
       {vm.error && <p className="error" role="alert">{vm.error}</p>}
       {!s && vm.loading && <p className="status">Cargando…</p>}
       {s && (
@@ -28,22 +28,16 @@ export default function TableroView() {
                 </div>
               ))}
             </section>
-            <section className="card">
-              <h2>Cotización de Doña Rosa</h2>
-              <div className="bar"><div><span>A mano (supuesto)</span><b>45 min</b></div><span><i style={{ width: '100%' }} /></span></div>
-              <div className="bar"><div><span>Con Cotiza Ya</span><b>2 min 10 s</b></div><span><i className="accent" style={{ width: '5%' }} /></span></div>
-              <p className="muted small">Los 45 minutos a mano son un supuesto para comparar.</p>
-            </section>
           </div>
           <section className="stack">
             <h2>Cotizaciones</h2>
             <div className="scroll-x">
               <table className="t">
-                <thead><tr><th>Número</th><th>Cliente</th><th>Mueble</th><th className="r">Total</th><th>Estado</th></tr></thead>
+                <thead><tr><th>Número</th><th>Cliente</th><th>Trabajo</th><th className="r">Total</th><th>Estado</th></tr></thead>
                 <tbody>
                   {vm.quotes.map((q) => (
                     <tr key={q.number}>
-                      <td><b>{q.number}</b></td><td>{q.customer}</td><td>{q.furniture}</td>
+                      <td><b>{q.number}</b></td><td>{q.customer}</td><td>{q.subject}</td>
                       <td className="r nw"><b>{bs(q.total)}</b></td><td><StatusPill status={q.status} /></td>
                     </tr>
                   ))}

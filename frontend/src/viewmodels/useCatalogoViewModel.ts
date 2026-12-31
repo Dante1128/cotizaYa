@@ -3,7 +3,7 @@ import { services } from '@/services'
 import { useAsync, useLoad } from './useAsync'
 import type { Product, ProductKind } from '@/models/types'
 
-export const unitOptions = ['unidad', 'plancha', 'metro', 'par', 'juego', 'kit', 'm²', 'día', 'servicio', 'viaje']
+export const unitOptions = ['unidad', 'm²', 'metro', 'ciento', 'millar', 'docena', 'par', 'juego', 'hora', 'día', 'servicio', 'viaje']
 
 const parse = (v: string) => parseFloat(v.replace(',', '.'))
 
@@ -27,6 +27,11 @@ export function useCatalogoViewModel() {
     if (updated) setProducts((ps) => ps.map((p) => (p.id === id ? updated : p)))
   }
 
+  async function remove(id: string) {
+    const ok = await action.run(() => services.catalog.remove(id).then(() => true))
+    if (ok) setProducts((ps) => ps.filter((p) => p.id !== id))
+  }
+
   async function add() {
     const price = parse(form.price)
     if (!form.name.trim()) return setFormError('Escribe el nombre del producto.')
@@ -41,6 +46,6 @@ export function useCatalogoViewModel() {
 
   return {
     loading: load.loading || action.loading, error: load.error || action.error,
-    query, setQuery, filtered, form, setForm, formError, changePrice, add,
+    query, setQuery, filtered, form, setForm, formError, changePrice, add, remove,
   }
 }

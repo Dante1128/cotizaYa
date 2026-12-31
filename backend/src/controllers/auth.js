@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { requireThat } from './validation.js'
 
 const digest = value => createHash('sha256').update(value).digest()
-export function authController(db, config) {
+export function authController(db, config, workshop) {
   const password = digest(config.password)
   return {
     login(req, res) {
@@ -13,7 +13,7 @@ export function authController(db, config) {
       const token = randomBytes(32).toString('base64url')
       db.prepare('DELETE FROM sessions WHERE expires <= ?').run(Date.now())
       db.prepare('INSERT INTO sessions VALUES (?,?)').run(digest(token).toString('hex'), Date.now() + 86400000)
-      res.json({ workshop: config.workshop, owner: config.owner, token })
+      res.json({ workshop: workshop(), owner: config.owner, token })
     },
     authorize(req, res, next) {
       const token = /^Bearer ([\w-]+)$/.exec(req.get('Authorization') ?? '')?.[1]

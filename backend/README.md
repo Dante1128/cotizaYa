@@ -1,35 +1,44 @@
-﻿# API de Cotiza Ya
+# API de Cotiza Ya
 
-API MVC de un taller con Express y SQLite. Implementa las 15 rutas del [contrato](../docs/api-contract.md). Requiere Node 22.16 o superior y el repositorio completo para compartir las reglas de redondeo con el frontend.
+API MVC de un negocio con Express y SQLite. Requiere Node 22.12 o superior y el repositorio completo, porque comparte las reglas de totales con el frontend.
 
-## Iniciar desde PowerShell
+## Iniciar
 
-```powershell
-cd backend
+```bash
 npm ci
-$clave = Read-Host 'Contraseña del taller' -AsSecureString
-$env:WORKSHOP_PASSWORD = [System.Net.NetworkCredential]::new('', $clave).Password
+cp .env.example .env
 npm start
 ```
 
-También puedes definir `WORKSHOP_PASSWORD` en un archivo local `backend/.env`. El servidor lee ese archivo al iniciar. El usuario inicial es `mario@carpinteria.bo`. Puedes configurar `WORKSHOP_IDENTITY`, `WORKSHOP_OWNER` y `WORKSHOP_NAME`.
+`WORKSHOP_PASSWORD` es obligatoria. La API escucha en el puerto 3000 y guarda todo en `data/cotizaya.sqlite`, incluidos los archivos que envían los clientes. Respalda ese archivo. Si `frontend/dist` existe, el mismo puerto sirve también las pantallas.
 
-La API escucha en el puerto 3000. En el primer arranque crea `data/cotizaya.sqlite` con dos pedidos de ejemplo y el catálogo inicial. Las siguientes ejecuciones conservan los cambios. Puedes configurar el puerto con `PORT`, el archivo con `DATABASE_PATH` y el plazo del taller con `DELIVERY_DAYS` (6 días por defecto).
+También puedes configurar `PORT`, `DATABASE_PATH`, `DELIVERY_DAYS`, `WORKSHOP_NAME` y `TIMEZONE` (`America/La_Paz` por defecto).
 
-## Integración con el frontend
+## IA
 
-El login devuelve `{workshop, owner, token}`. Envía `Authorization: Bearer <token>` en las rutas privadas. La sesión dura 24 horas y el logout la revoca. El proxy de Vite permite usar rutas relativas bajo `/api`.
+| `AI_PROVIDER` | Configuración | Audios |
+|---|---|---|
+| `gemini` (por defecto) | `GEMINI_API_KEY`, `GEMINI_MODEL` | Sí |
+| `bedrock` | Credenciales AWS, `AWS_REGION`, `BEDROCK_MODEL_ID` (Nova Lite) | No: el agente pide que lo escriban |
 
-La propuesta es idempotente por pedido. Guarda las partidas revisadas con `PUT /api/quotes/:number/lines`. Para productos del catálogo, la API recupera nombre, unidad y precio al guardar. Para una partida propia del maestro, usa `productId: null` y `manualPrice: true`. El precio queda fijado en la cotización.
+En el nivel gratis de Gemini, Google puede usar el contenido para mejorar sus productos. Con clientes reales usa el nivel de pago o Bedrock.
 
-La operación `send` publica el enlace, guarda las partidas manuales seleccionadas y cambia el estado a `esperando` en una transacción. Comparte la URL del frontend `/c/<shareToken>` con el cliente. La entrega del mensaje de WhatsApp y del PDF requiere un canal de envío externo. El tablero cuenta las cotizaciones a partir de su publicación.
+La IA nunca recibe ni define precios al cotizar. Elige productos y cantidades, y el servidor pone el precio. Lo que no está en el catálogo queda sin precio y bloquea el envío hasta que el dueño lo complete.
 
-## Análisis de pedidos
+## Conectar WhatsApp
 
-Configura `AWS_REGION`, `BEDROCK_MODEL_ID` y credenciales AWS con acceso al modelo. El servicio usa Bedrock Converse para elegir productos y cantidades. Los ejemplos ya incluyen texto del audio y notas del dibujo. El analizador también admite mensajes internos con `audioUri` de S3 para Amazon Transcribe, o `imageBase64` e `imageFormat` para imágenes. No hay un endpoint de importación en el contrato.
+1. Completa en `.env` `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET` y `WHATSAPP_VERIFY_TOKEN`.
+2. Compila las pantallas con `npm --prefix ../frontend run build`.
+3. Abre un túnel con `ngrok http 3000` y copia la dirección HTTPS en `PUBLIC_URL`.
+4. Reinicia la API con `npm start`.
+5. En Meta, abre WhatsApp > Configuración > Webhook. Usa `https://TU-DIRECCION/api/webhook/whatsapp` y la misma frase de `WHATSAPP_VERIFY_TOKEN`.
+6. Suscribe el campo `messages`.
+7. Escribe al número desde un celular registrado como destinatario de prueba.
 
-Si falla el análisis o falta el modelo, la propuesta devuelve un borrador vacío con un campo adicional `message` para mostrar al maestro. El taller puede seguir agregando partidas del catálogo.
+El túnel publica también el inicio de sesión: usa una contraseña larga.
+
+El agente espera 6 segundos después del último mensaje para responder a todo junto. Los mensajes libres y el PDF solo se pueden enviar dentro de las 24 horas desde el último mensaje del cliente.
 
 ## Pruebas
 
-Desde `backend/`, ejecuta `npm test`. Las pruebas levantan la API en un puerto temporal, usan un analizador de prueba y comprueban el ciclo de cotización, los permisos, el catálogo y la persistencia.
+`npm test` levanta la API en un puerto temporal con IA y WhatsApp simulados.

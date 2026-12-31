@@ -22,7 +22,7 @@ export default function AceptadaView() {
       <div className="grid-auto">
         <section className="card">
           <div className="row"><StatusPill status={q.status} /><b>{q.number}</b><b>{bs(vm.total)}</b></div>
-          <p>Para {q.customer} · {q.furniture}</p>
+          <p>Para {q.customer} · {q.subject}</p>
           <p className="muted">La armaste en {duration(q.buildSeconds)}</p>
         </section>
         <section className="card">
