@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import seed from './seed.json' with { type: 'json' }
 
-export function openStore(filename) {
+export function openStore(filename, { demo = false } = {}) {
   if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true })
   const db = new DatabaseSync(filename)
   db.exec(`
@@ -36,13 +36,14 @@ export function openStore(filename) {
     return value
   }
   transaction(() => {
-    if (get.get('meta', 'initialized')) return
+    if (!demo || get.get('meta', 'initialized')) return
     for (const p of seed.products) put('product', p.id, p)
     for (const o of seed.orders) put('order', o.id, o)
     put('meta', 'initialized', true)
   })
   return {
     db, put, transaction,
+    remove: (kind, id) => db.prepare('DELETE FROM records WHERE kind=? AND id=?').run(kind, id),
     get: (kind, id) => JSON.parse(get.get(kind, id)?.data ?? 'null'),
     list: kind => all.all(kind).map(row => JSON.parse(row.data)),
     publicQuote: token => JSON.parse(publicQuote.get(token)?.data ?? 'null'),
